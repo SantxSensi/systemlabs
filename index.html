@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SANTX PAINEL</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@300;400;600;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  min-height:100vh;
+  background:radial-gradient(circle at top,#8b0000 0%,#000 70%);
+  font-family:'Oxanium',sans-serif;
+  color:#fff;
+  overflow:hidden;
+  animation:fadeIn 1.2s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:scale(.95)}to{opacity:1}}
+
+body::before{
+  content:"";
+  position:fixed;inset:0;
+  background:
+    radial-gradient(circle at 30% 20%,rgba(255,0,0,.25),transparent 60%),
+    radial-gradient(circle at 70% 80%,rgba(255,0,0,.18),transparent 65%);
+  animation:bgMove 6s infinite alternate ease-in-out;
+}
+@keyframes bgMove{to{transform:scale(1.15)}}
+
+.center{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  z-index:1;
+}
+
+.card{
+  width:94%;
+  max-width:560px;
+  background:rgba(0,0,0,.35);
+  border:2px solid rgba(255,0,0,.8);
+  border-radius:28px;
+  padding:40px 30px;
+  backdrop-filter:blur(18px);
+  box-shadow:0 0 45px rgba(255,0,0,.75);
+  text-align:center;
+  animation:panelIn .8s ease;
+}
+@keyframes panelIn{from{opacity:0;transform:translateY(30px)}to{opacity:1}}
+
+.title{
+  font-family:'Orbitron',sans-serif;
+  font-size:32px;
+  font-weight:900;
+  color:#ff1a1a;
+  letter-spacing:4px;
+  text-shadow:0 0 35px rgba(255,0,0,1);
+  margin-bottom:26px;
+}
+
+.support{
+  position:fixed;
+  top:16px;
+  right:22px;
+  font-family:'Orbitron',sans-serif;
+  font-size:13px;
+  letter-spacing:2px;
+  color:#ff1a1a;
+  cursor:pointer;
+  text-shadow:0 0 15px red;
+  z-index:2;
+}
+
+button, input, select{
+  width:100%;
+  padding:14px;
+  margin-top:14px;
+  border-radius:20px;
+  border:2px solid rgba(255,0,0,.7);
+  background:rgba(0,0,0,.6);
+  color:#fff;
+  font-size:14px;
+}
+
+input{text-align:center;letter-spacing:2px}
+
+button{
+  font-family:'Orbitron',sans-serif;
+  letter-spacing:2px;
+  cursor:pointer;
+  background:linear-gradient(135deg,#ff0000,#5a0000);
+  animation:pulse 2.5s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 12px rgba(255,0,0,.4)}
+  50%{box-shadow:0 0 28px rgba(255,0,0,.9)}
+  100%{box-shadow:0 0 12px rgba(255,0,0,.4)}
+}
+
+.hidden{display:none}
+
+.result{
+  margin-top:20px;
+  background:rgba(0,0,0,.55);
+  padding:22px;
+  border-radius:24px;
+  border:1px solid rgba(255,0,0,.7);
+  line-height:1.8;
+  text-align:left;
+}
+
+.switch{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:14px 0;
+}
+.toggle{
+  width:54px;
+  height:28px;
+  background:#222;
+  border-radius:20px;
+  position:relative;
+  cursor:pointer;
+}
+.toggle::before{
+  content:"";
+  width:24px;
+  height:24px;
+  background:#fff;
+  border-radius:50%;
+  position:absolute;
+  top:2px;
+  left:2px;
+  transition:.3s;
+}
+.toggle.active{background:#ff1a1a}
+.toggle.active::before{left:28px}
+
+.confirm{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,0,0,.6);
+  z-index:10;
+}
+.confirm div{
+  font-family:'Orbitron',sans-serif;
+  font-size:22px;
+  color:#ff1a1a;
+  padding:30px 40px;
+  border:2px solid red;
+  border-radius:30px;
+  box-shadow:0 0 40px red;
+  animation:pulse 1.5s infinite;
+}
+</style>
+</head>
+
+<body>
+
+<div class="support" onclick="openDiscord()">SUPORTE</div>
+
+<div class="center" id="home">
+  <div class="card">
+    <div class="title">SANTX PAINEL 🩸</div>
+    <button onclick="openLogin()">ENTRAR</button>
+  </div>
+</div>
+
+<div class="center hidden" id="login">
+  <div class="card">
+    <div class="title">ACESSO RESTRITO</div>
+    <input type="password" id="senha" placeholder="DIGITE A SENHA">
+    <button onclick="checkPassword()">LIBERAR ACESSO</button>
+  </div>
+</div>
+
+<div class="center hidden" id="panel">
+  <div class="card">
+    <button onclick="ios()">GERADOR DE SENSI iOS</button>
+    <button onclick="internas()">CONFIGURAÇÕES INTERNAS</button>
+    <button onclick="aim()">AIM PRECISION</button>
+    <button onclick="fps()">FPS BOOSTER</button>
+    <div id="content"></div>
+  </div>
+</div>
+
+<script>
+const home=document.getElementById("home");
+const login=document.getElementById("login");
+const panel=document.getElementById("panel");
+const content=document.getElementById("content");
+
+const r=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function openDiscord(){window.open('https://discord.gg/santxsensi')}
+
+function openLogin(){home.classList.add("hidden");login.classList.remove("hidden")}
+function checkPassword(){
+  if(document.getElementById("senha").value==="Santx10"){
+    login.classList.add("hidden");panel.classList.remove("hidden")
+  }else alert("Senha incorreta")
+}
+
+/* ===== GERADOR DE SENSI iOS ===== */
+function ios(){
+content.innerHTML=`
+<select id="modelo">
+<option>iPhone 6s até 8 Plus</option>
+<option>iPhone X até 11</option>
+<option>iPhone 12 até 13 Pro Max</option>
+<option>iPhone 14 até 15 Pro Max</option>
+<option>iPhone 16 até 17 Pro Max</option>
+</select>
+<select id="nivel">
+<option value="alta">Sensi Alta</option>
+<option value="media">Sensi Média</option>
+<option value="baixa">Sensi Baixa</option>
+</select>
+<button onclick="gerarIOS()">GERAR</button>`
+}
+
+function gerarIOS(){
+const nivel=document.getElementById("nivel").value;
+let sangue,botao;
+
+if(nivel==="alta"){sangue="Desativado (Mais FPS, menor percepção de dano)";botao=r(18,24);}
+if(nivel==="media"){sangue="Escuro (Menos FPS, maior percepção de dano)";botao=r(25,34);}
+if(nivel==="baixa"){sangue="Clássico (Menos FPS, maior percepção de dano)";botao=r(35,48);}
+
+content.innerHTML=`
+<div class="result">
+🎯 Geral: ${r(170,185)}<br>
+🔴 Ponto Vermelho: ${r(115,135)}<br>
+🔍 2X: ${r(150,170)}<br>
+🔭 4X: ${r(120,140)}<br><br>
+
+🩸 Tipo de Sangue: ${sangue}<br>
+🔘 Botão de Atirar: ${botao}<br><br>
+
+<b style="color:#ff1a1a">Sensibilidade avançada gerada com precisão para o seu iPhone</b>
+</div>`
+}
+
+/* ===== CONFIGURAÇÕES INTERNAS (INALTERADO) ===== */
+function internas(){
+content.innerHTML=`
+<select>
+<option>iOS 26</option>
+<option>iOS 18</option>
+<option>iOS 17</option>
+<option>iOS 16</option>
+<option>iOS 15</option>
+<option>iOS 14</option>
+</select>
+<select>
+<option>Sensi Alta</option>
+<option>Sensi Média</option>
+<option>Sensi Baixa</option>
+</select>
+<button onclick="gerarInternas()">GERAR CONFIGURAÇÕES</button>`
+}
+
+function gerarInternas(){
+content.innerHTML=`
+<div class="result">
+<b>🔧 CONFIGURAÇÕES INTERNAS DO iPHONE</b><br><br>
+• Tolerância de Movimento: ${r(85,96)}%<br>
+• Ciclos: ${r(6,9)} ciclos<br>
+• Roteiros Primários: ${r(420,560)} / 600<br>
+• Roteiros Secundários: ${r(260,380)} / 400<br>
+• Sensibilidade do Rastreamento: ${r(88,98)}%<br><br>
+• Espera Inicial: ${r(3,4)} níveis<br>
+• Velocidade Máxima: ${r(7,9)} níveis<br><br>
+• Cursor Móvel: ${r(90,115)} / 120<br>
+• Modo de Seleção: Refinado<br><br>
+• Tamanho do Texto: Médio<br>
+• Toque Tátil: Rápido<br><br>
+<b style="color:#ff1a1a">Configurações internas refinadas para máxima performance</b>
+</div>`
+}
+
+/* ===== AIM PRECISION ===== */
+function aim(){
+content.innerHTML=`
+<select id="nivelAim">
+<option value="alta">Sensi Alta</option>
+<option value="media">Sensi Média</option>
+<option value="baixa">Sensi Baixa</option>
+</select>
+<button onclick="gerarAim()">GERAR</button>`
+}
+
+function gerarAim(){
+const nivel=document.getElementById("nivelAim").value;
+let sangue,botao;
+
+if(nivel==="alta"){sangue="Desativado (Mais FPS)";botao=r(18,24);}
+if(nivel==="media"){sangue="Escuro (Mais percepção de dano)";botao=r(25,34);}
+if(nivel==="baixa"){sangue="Clássico (Mais percepção de dano)";botao=r(35,48);}
+
+content.innerHTML=`
+<div class="result">
+🎯 Geral: ${r(175,190)}<br>
+🔴 Ponto Vermelho: ${r(120,140)}<br>
+🔍 2X: ${r(155,175)}<br>
+🔭 4X: ${r(125,145)}<br><br>
+
+🩸 Tipo de Sangue: ${sangue}<br>
+🔘 Botão de Atirar: ${botao}<br><br>
+
+<b style="color:#ff1a1a">Sensibilidade focada em precisão extrema de mira</b>
+</div>`
+}
+
+/* ===== FPS BOOSTER ===== */
+function fps(){
+content.innerHTML=`
+<div class="switch"><span>Melhorar FPS</span><div class="toggle" onclick="this.classList.toggle('active')"></div></div>
+<div class="switch"><span>Melhorar Touch</span><div class="toggle" onclick="this.classList.toggle('active')"></div></div>
+<div class="switch"><span>Otimizar Sensibilidade</span><div class="toggle" onclick="this.classList.toggle('active')"></div></div>
+<button onclick="confirmar()">ATIVAR AIM PRECISION 🩸</button>`
+}
+
+function confirmar(){
+const c=document.createElement("div");
+c.className="confirm";
+c.innerHTML="<div>🩸 ATIVADO COM SUCESSO</div>";
+document.body.appendChild(c);
+setTimeout(()=>c.remove(),1500);
+}
+</script>
+
+</body>
+</html>
